@@ -51,7 +51,7 @@ pub fn analyze_chunks(
                 }
                 stats.total_lines += 1;
 
-                if let Some(ref re) = pattern {
+                if let Some(re) = pattern {
                     if !re.is_match(line) {
                         continue;
                     }
