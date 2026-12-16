@@ -5,8 +5,10 @@ use std::sync::OnceLock;
 pub struct ParsedLogLine {
     pub ip: Option<String>,
     pub status: Option<u16>,
+    #[allow(dead_code)]
     pub method: Option<String>,
     pub path: Option<String>,
+    #[allow(dead_code)]
     pub raw: String,
 }
 
@@ -43,5 +45,28 @@ pub fn parse_line(line: &str) -> ParsedLogLine {
             path: None,
             raw: line.to_string(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_line;
+
+    #[test]
+    fn parses_standard_nginx_clf_line() {
+        let line = r#"192.168.1.10 - - [10/Oct/2026:13:55:36 +0000] "GET /api/v1/health HTTP/1.1" 200 512"#;
+        let parsed = parse_line(line);
+        assert_eq!(parsed.ip.as_deref(), Some("192.168.1.10"));
+        assert_eq!(parsed.method.as_deref(), Some("GET"));
+        assert_eq!(parsed.path.as_deref(), Some("/api/v1/health"));
+        assert_eq!(parsed.status, Some(200));
+    }
+
+    #[test]
+    fn falls_back_gracefully_on_unstructured_line() {
+        let parsed = parse_line("plain error message without HTTP metadata");
+        assert!(parsed.ip.is_none());
+        assert!(parsed.status.is_none());
+        assert_eq!(parsed.raw, "plain error message without HTTP metadata");
     }
 }

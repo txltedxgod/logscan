@@ -1,86 +1,46 @@
 # logscan
 
-> Blazing fast multi-threaded CLI server log parser and pattern analyzer written in **Rust**.
+[English](README.md) · [Українська](README.uk.md)
 
-[![Rust](https://img.shields.io/badge/Rust-2021-DEA584?style=flat-square&logo=rust)](https://rust-lang.org)
-[![Rayon](https://img.shields.io/badge/Concurrency-Rayon-red?style=flat-square)](https://github.com/rayon-rs/rayon)
-[![Mmap](https://img.shields.io/badge/I%2FO-memmap2-blue?style=flat-square)](https://github.com/RazrFalcon/memmap2-rs)
-[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=flat-square&logo=docker)](https://docker.com)
-[![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
-
-`#rust` `#cli` `#log-analyzer` `#regex` `#memory-mapped` `#parallel-processing` `#observability` `#devops`
+Multi-threaded CLI parser and analyzer for Nginx / Common Log Format (CLF) access logs built in **Rust** with `memmap2`, `rayon`, and `regex`.
 
 ---
 
 ## Features
 
-- **Zero-Copy Memory Mapping:** Reads large multi-gigabyte log files using `memmap2` without loading the entire file into RAM.
-- **Parallel Chunk Processing:** Scales across all CPU cores with `rayon` work-stealing parallelism.
-- **Status Code Distribution:** Visual percentage breakdown of 2xx, 3xx, 4xx, and 5xx responses with color coding.
-- **Top IP & Endpoint Ranking:** Aggregates unique client IPs and requested URLs with configurable `--top` limits.
-- **Regex Filtering:** Filter lines by custom regex patterns or HTTP status codes (e.g. `--status 5xx` or `--status 404`).
+- Memory-mapped file reading (`memmap2`) split across worker threads (`rayon`).
+- Regex-based CLF/Nginx access log parsing (`ip`, `method`, `path`, `status`).
+- Filtering by HTTP status code or class (`--status 5xx`, `--status 404`) and custom regex (`--pattern`).
+- Top-N aggregation for IPs, paths, status distribution, and error samples (`--top`).
 
-## Performance
-
-Processes typical web server access logs at **~1.5–3.0 million lines/second** on a standard multi-core machine.
-
-## Installation & Build
-
-### With Cargo
+## Quick Start
 
 ```bash
-# Build release binary
 cargo build --release
-
-# Install locally
-cargo install --path .
+./target/release/logscan --file /var/log/nginx/access.log --top 10 --status 5xx
 ```
 
-### With Docker
+### Docker
 
 ```bash
 docker build -t logscan .
 docker run --rm -v $(pwd)/logs:/logs logscan --file /logs/access.log
 ```
 
-## Usage Examples
+## CLI Options
+
+- `--file <PATH>` — Path to access log file
+- `--top <N>` — Number of top IPs/paths to display (default: `10`)
+- `--status <CODE|CLASS>` — Filter by exact status or class (e.g. `404`, `5xx`)
+- `--pattern <REGEX>` — Filter lines matching a regex
+- `--threads <N>` — Override Rayon thread pool size
+
+## Testing
 
 ```bash
-# Basic log file analysis
-logscan --file /var/log/nginx/access.log
-
-# Show top 25 IPs and endpoints
-logscan --file access.log --top 25
-
-# Analyze only 5xx errors
-logscan --file access.log --status 5xx
-
-# Filter by custom regex (e.g., bot crawlers)
-logscan --file access.log --pattern "Googlebot|bingbot"
+cargo test --all
 ```
 
-## Sample Output
+## License
 
-```text
-==================================================
-  ⚡ LogScan Analysis Report
-==================================================
-Processed: 1,450,200 lines (284.10 MB) in 0.482s (3,008,713 lines/sec)
-Matched:   1,450,200 lines (100.0%)
-
-── HTTP Status Codes ──
-  [200]  1,320,400 requests ( 91.1%)
-  [304]     75,200 requests (  5.2%)
-  [404]     42,100 requests (  2.9%)
-  [500]     12,500 requests (  0.9%)
-
-── Top 5 IP Addresses ──
-  192.168.1.105            84,120 requests
-  10.0.0.15                62,400 requests
-  172.16.0.42              51,100 requests
-
-── Top 5 Endpoints / Paths ──
-  /api/v1/health          120,400 requests
-  /static/app.js           98,200 requests
-  /login                   45,000 requests
-```
+[MIT](LICENSE)
