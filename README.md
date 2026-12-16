@@ -1,5 +1,7 @@
 # logscan
 
+[English](README.md) · [Українська](README.uk.md)
+
 > Blazing fast multi-threaded CLI server log parser and pattern analyzer written in **Rust**.
 
 [![Rust](https://img.shields.io/badge/Rust-2021-DEA584?style=flat-square&logo=rust)](https://rust-lang.org)
