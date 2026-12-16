@@ -104,3 +104,30 @@ pub fn analyze_chunks(
             a
         })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::analyze_chunks;
+    use regex::Regex;
+
+    #[test]
+    fn analyzes_chunks_and_filters_by_status_class() {
+        let log_a = b"10.0.0.1 - - [10/Oct/2026:10:00:00 +0000] \"GET /ok HTTP/1.1\" 200 100\n10.0.0.2 - - [10/Oct/2026:10:00:01 +0000] \"POST /fail HTTP/1.1\" 502 42\n";
+        let log_b = b"10.0.0.2 - - [10/Oct/2026:10:00:02 +0000] \"GET /err HTTP/1.1\" 500 12\n";
+        let stats = analyze_chunks(vec![log_a, log_b], None, Some("5xx"));
+        assert_eq!(stats.total_lines, 3);
+        assert_eq!(stats.matched_lines, 2);
+        assert_eq!(stats.status_counts.get(&502), Some(&1));
+        assert_eq!(stats.status_counts.get(&500), Some(&1));
+        assert_eq!(stats.ip_counts.get("10.0.0.2"), Some(&2));
+    }
+
+    #[test]
+    fn filters_by_regex_pattern() {
+        let log = b"10.0.0.1 - - [10/Oct/2026:10:00:00 +0000] \"GET /health HTTP/1.1\" 200 10\n10.0.0.1 - - [10/Oct/2026:10:00:01 +0000] \"GET /api/orders HTTP/1.1\" 200 10\n";
+        let re = Regex::new("/api/orders").unwrap();
+        let stats = analyze_chunks(vec![log], Some(&re), None);
+        assert_eq!(stats.matched_lines, 1);
+        assert_eq!(stats.path_counts.get("/api/orders"), Some(&1));
+    }
+}

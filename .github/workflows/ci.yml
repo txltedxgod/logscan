@@ -14,9 +14,14 @@ jobs:
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
 
-      - name: Cargo Check
-        run: cargo check --verbose
+      - name: Clippy Check
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Run Tests
+        run: cargo test --all --verbose
 
       - name: Cargo Build Release
         run: cargo build --release --verbose
