@@ -5,8 +5,10 @@ use std::sync::OnceLock;
 pub struct ParsedLogLine {
     pub ip: Option<String>,
     pub status: Option<u16>,
+    #[allow(dead_code)]
     pub method: Option<String>,
     pub path: Option<String>,
+    #[allow(dead_code)]
     pub raw: String,
 }
 
