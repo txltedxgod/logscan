@@ -1,4 +1,4 @@
-use crate::parser::{parse_line, ParsedLogLine};
+use crate::parser::parse_line;
 use rayon::prelude::*;
 use regex::Regex;
 use std::collections::HashMap;
