@@ -2,42 +2,50 @@
 
 [English](README.md) · [Українська](README.uk.md)
 
+[![CI](https://github.com/txltedxgod/logscan/actions/workflows/ci.yml/badge.svg)](https://github.com/txltedxgod/logscan/actions/workflows/ci.yml)
+![License: MIT](https://img.shields.io/badge/License-MIT-3DA639.svg)
+
 Multi-threaded CLI parser and analyzer for Nginx / Common Log Format (CLF) access logs built in **Rust** with `memmap2`, `rayon`, and `regex`.
+
+## Highlights
+
+- **Focused Rust codebase** — structured around `Cargo.toml`.
+- **Automated verification** — includes local checks and GitHub Actions CI.
 
 ---
 
-## Features
+## Architecture
 
-- Memory-mapped file reading (`memmap2`) split across worker threads (`rayon`).
-- Regex-based CLF/Nginx access log parsing (`ip`, `method`, `path`, `status`).
-- Filtering by HTTP status code or class (`--status 5xx`, `--status 404`) and custom regex (`--pattern`).
-- Top-N aggregation for IPs, paths, status distribution, and error samples (`--top`).
+```mermaid
+flowchart LR
+    IN[Input / Requests] --> CORE[Rust Engine]
+    CORE --> OUT[Response / Output]
+```
 
-## Quick Start
+## Project layout
+
+```text
+Cargo.toml
+Dockerfile
+src/ (analyzer.rs, cli.rs, main.rs, output.rs...)
+```
+
+## Quick start
 
 ```bash
 cargo build --release
-./target/release/logscan --file /var/log/nginx/access.log --top 10 --status 5xx
 ```
 
 ### Docker
 
 ```bash
 docker build -t logscan .
-docker run --rm -v $(pwd)/logs:/logs logscan --file /logs/access.log
 ```
-
-## CLI Options
-
-- `--file <PATH>` — Path to access log file
-- `--top <N>` — Number of top IPs/paths to display (default: `10`)
-- `--status <CODE|CLASS>` — Filter by exact status or class (e.g. `404`, `5xx`)
-- `--pattern <REGEX>` — Filter lines matching a regex
-- `--threads <N>` — Override Rayon thread pool size
 
 ## Testing
 
 ```bash
+cargo clippy --all-targets -- -D warnings
 cargo test --all
 ```
 
